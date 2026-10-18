@@ -1,0 +1,20 @@
+{
+  "name": "@reservo/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./health-check": "./src/health-check/index.ts",
+    "./service": "./src/service/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "^0.34.52"
+  },
+  "devDependencies": {
+    "@types/node": "26.0.1",
+    "typescript": "^6.0.3"
+  }
+}

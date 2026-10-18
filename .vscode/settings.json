@@ -1,4 +1,17 @@
 {
   "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "eslint.workingDirectories": [
+    {
+      "mode": "auto"
+    }
+  ],
+  "cSpell.words": [
+    "cmvba",
+    "elysiajs",
+    "opentelemetry",
+    "otlp",
+    "sinclair",
+    "typebox"
+  ]
 }

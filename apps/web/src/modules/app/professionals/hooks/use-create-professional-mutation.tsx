@@ -9,22 +9,10 @@ export function useCreateProfessionalMutation() {
 
   return useMutation({
     mutationFn: createProfessionalApi,
-    onSuccess: (professional) => {
+    onSuccess: () => {
       toast.success("Profissional criado com sucesso!");
 
-      queryClient.setQueriesData<IListProfessionalsSchema.GetResponse>(
-        { queryKey: professionalsKeys.all() },
-        (cache) => {
-          if (!cache) return cache;
-
-          return {
-            ...cache,
-            data: [...cache.data, professional],
-          };
-        },
-      );
-
-      queryClient.invalidateQueries({ queryKey: professionalsKeys.all() });
+      queryClient.resetQueries({ queryKey: professionalsKeys.all() });
     },
     onError: ({ message }) => {
       toast.error(message);

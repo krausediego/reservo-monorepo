@@ -19,9 +19,7 @@ export const createServiceSchema = z.object({
 
     professionals: z
       .array(z.cuid2({ error: "O profissional é obrigatório" }))
-      .min(1, {
-        error: "Deve haver ao menos 1 profissional habilitado para o serviço",
-      }),
+      .optional(),
 
     durationMinutes: z
       .number({ error: "A duração é obrigatória" })

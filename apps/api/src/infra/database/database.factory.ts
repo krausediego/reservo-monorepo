@@ -1,10 +1,11 @@
 import { PrismaClient } from "generated/prisma/client";
 
-import { makeLogging } from "@/infra";
+import { makeLogging } from "@/infra/logging";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-import { IDatabase, PrismaService } from ".";
 import { DatabaseEnv } from "../config";
+import { IDatabase } from "./database.interface";
+import { PrismaService } from "./prisma";
 
 const adapter = new PrismaPg({
   connectionString: DatabaseEnv.connectionString,

@@ -6,3 +6,4 @@ export * from "./professional.types";
 export * from "./delete-professional.types";
 export * from "./list-professional-services.types";
 export * from "./update-professional-services.types";
+export * from "./professionals-overview.types";

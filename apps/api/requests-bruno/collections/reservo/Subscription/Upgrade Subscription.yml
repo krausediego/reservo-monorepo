@@ -11,7 +11,7 @@ http:
     data: |-
       {
         "plan": "pro",
-        "referenceId": "cmta6hq4f0000r07srzkmdzop",
+        "referenceId": "cmvdtea1g0003uxk52kitmk2a",
         "customerType": "organization",
         "successUrl": "",
         "cancelUrl": "",
@@ -24,4 +24,3 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-  forwardAuthorizationHeader: true

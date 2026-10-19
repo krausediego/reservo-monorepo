@@ -16,6 +16,7 @@ model Users {
   image               String?
   phoneNumber         String?  @unique @map("phone_number")
   phoneNumberVerified Boolean? @map("phone_number_verified")
+  stripeCustomerId    String?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -107,6 +108,7 @@ model Organizations {
   accessState      OrganizationAccessState @default(GRACE) @map("access_state")
   gracePausedAt    DateTime?               @map("grace_paused_at")
   metadata         String?
+  logo             String?
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

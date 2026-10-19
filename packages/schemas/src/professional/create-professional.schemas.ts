@@ -11,8 +11,7 @@ export const servicesIdsSchema = z
   .array(z.cuid2({ error: "Formato inválido" }), {
     error: "Serviços em formato inválido",
   })
-  .min(1, { error: "Deve haver ao menos 1 serviço vinculado ao profissional." })
-  .transform((ids) => [...new Set(ids)]);
+  .optional();
 
 export const createProfessionalSchema = z.object({
   body: z.object({

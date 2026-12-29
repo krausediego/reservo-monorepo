@@ -33,7 +33,22 @@ export class ListServicesService
     });
 
     const where: ServicesWhereInput = {
-      isActive: true,
+      deleted: false,
+      isActive: params.isActive,
+      ...(params.professionals?.length && {
+        professionalServices: {
+          some: {
+            professionalId: {
+              in: params.professionals,
+            },
+          },
+        },
+      }),
+      ...(params.categories?.length && {
+        categoryId: {
+          in: params.categories,
+        },
+      }),
       name: {
         contains: params.name,
         mode: "insensitive",
@@ -42,18 +57,32 @@ export class ListServicesService
 
     const [data, total] = await Promise.all([
       this.db.services.findMany({
+        include: {
+          serviceCategories: {
+            select: {
+              name: true,
+            },
+          },
+        },
         where,
         take: pagination.limit,
         skip: offset,
         orderBy: {
-          name: params.orderBy,
+          createdAt: params.orderBy,
         },
       }),
       this.db.services.count({ where }),
     ]);
 
+    const services = data.map((service) => {
+      return {
+        ...service,
+        categoryName: service.serviceCategories.name,
+      };
+    });
+
     return {
-      data,
+      data: services,
       meta: buildPaginationMeta({ total, ...pagination }),
     };
   }

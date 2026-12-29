@@ -26,21 +26,23 @@ export class UpdateServiceService
       },
       where: {
         id: params.id,
-        isActive: true,
+        deleted: false,
       },
     });
 
     if (!hasService) {
       this.log("warn", "Service not found");
-      throw new NotFoundError("Service not found");
+      throw new NotFoundError("Serviço não encontrado");
     }
 
     const service = await this.db.services.update({
       data: {
         name: params.name,
+        categoryId: params.categoryId,
         description: params.description,
-        durationMinutes: params.durationInMinutes,
+        durationMinutes: params.durationMinutes,
         priceCents: params.priceCents,
+        isActive: params.isActive,
       },
       where: {
         id: params.id,

@@ -1,0 +1,32 @@
+info:
+  name: Create Manual Appointment
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseURL}}/manual-appointment"
+  body:
+    type: json
+    data: |-
+      {
+        "professionalId": "oz9ll3qktz8f6aj3tms73slo",
+        "serviceId": "cmu44y5r50001ys7sxv94higx",
+        "startsAt": "2026-09-28T13:31:27.124Z",
+        "customer": {
+          "type": "new",
+          "name": "Cleitinho do vrau",
+          "phone": "(47) 99999-9999",
+          "email": "ana.babiela@gmail.com"
+        },
+        "notes": "",
+        "internalNotes": ""
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

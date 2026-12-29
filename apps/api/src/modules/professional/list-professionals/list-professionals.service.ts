@@ -32,7 +32,17 @@ export class ListProfessionalsService
     });
 
     const where: ProfessionalsWhereInput = {
-      isActive: true,
+      deleted: false,
+      isActive: params.isActive,
+      ...(params.services?.length && {
+        professionalServices: {
+          some: {
+            serviceId: {
+              in: params.services,
+            },
+          },
+        },
+      }),
       name: {
         contains: params.name,
         mode: "insensitive",
@@ -53,6 +63,22 @@ export class ListProfessionalsService
               },
             },
           },
+          members: {
+            select: {
+              users: {
+                select: {
+                  email: true,
+                  phoneNumber: true,
+                },
+              },
+            },
+          },
+          professionalRatingStats: {
+            select: {
+              reviewCount: true,
+              ratingAvg: true,
+            },
+          },
         },
         where,
         take: pagination.limit,
@@ -69,11 +95,18 @@ export class ListProfessionalsService
         async ({
           professionalAvailabilities,
           professionalServices,
+          members,
           ...professional
         }) => {
+          const { professionalRatingStats, ...restProfessional } = professional;
+
           return {
             professional: {
-              ...professional,
+              ...restProfessional,
+              user: {
+                email: members.users.email,
+                phoneNumber: members.users.phoneNumber,
+              },
               avatarUrl:
                 professional.avatarStorageKey &&
                 (await this.storage
@@ -81,6 +114,10 @@ export class ListProfessionalsService
                     key: professional.avatarStorageKey,
                   })
                   .catch(() => null)),
+            },
+            rating: {
+              reviewCount: professionalRatingStats?.reviewCount ?? 0,
+              ratingAvg: professionalRatingStats?.ratingAvg.toNumber() ?? 0,
             },
             availabilities: professionalAvailabilities,
             services: professionalServices.map((ps) => ps.services),

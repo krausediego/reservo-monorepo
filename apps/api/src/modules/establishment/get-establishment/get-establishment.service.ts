@@ -38,12 +38,15 @@ export class GetEstablishmentService
 
     if (!hasMember) {
       this.log("warn", "You are not part of an organization.");
-      throw new NotAllowedError("You are not part of an organization.");
+      throw new NotAllowedError("Você não faz parte deste estabelecimento");
     }
 
     const establishment = await basePrisma.establishments.findFirst({
       where: {
         organizationId: hasMember.organizationId,
+      },
+      include: {
+        establishmentAvailabilities: true,
       },
     });
 
@@ -51,7 +54,7 @@ export class GetEstablishmentService
       this.log("warn", "Establishment not found.", {
         organizationId: hasMember.organizationId,
       });
-      throw new BadRequestError("Establishment not found.");
+      throw new BadRequestError("Estabelecimento não encontrado");
     }
 
     const {
@@ -59,7 +62,6 @@ export class GetEstablishmentService
       coverStorageKey,
       latitude,
       longitude,
-      businessHours,
       ...restEstablishment
     } = establishment;
 
@@ -71,10 +73,10 @@ export class GetEstablishmentService
         ...restEstablishment,
         latitude: latitude.toNumber(),
         longitude: longitude.toNumber(),
-        businessHours: JSON.parse(businessHours!.toString()),
         logoUrl: logoSignedUrl,
         coverUrl: coverSignedUrl,
       },
+      availabilities: establishment.establishmentAvailabilities,
     };
   }
 

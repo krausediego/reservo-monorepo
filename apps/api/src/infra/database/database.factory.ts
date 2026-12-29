@@ -1,10 +1,11 @@
 import { PrismaClient } from "generated/prisma/client";
 
-import { makeLogging } from "@/infra";
+import { makeLogging } from "@/infra/logging";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-import { IDatabase, PrismaService } from ".";
 import { DatabaseEnv } from "../config";
+import { IDatabase } from "./database.interface";
+import { PrismaService } from "./prisma";
 
 const adapter = new PrismaPg({
   connectionString: DatabaseEnv.connectionString,
@@ -20,7 +21,10 @@ export const makeDatabase = (): IDatabase => {
       "Organizations",
       "Establishments",
       "Members",
+      "Invitations",
+      "Sessions",
+      "ServiceCategories",
     ]),
-    skipAudit: new Set(["AuditLogs"]),
+    skipAudit: new Set(["AuditLogs", "Invitations", "Members", "Sessions"]),
   });
 };

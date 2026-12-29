@@ -3,7 +3,8 @@
     "target": "ES2022",
     "module": "commonjs",
     "lib": [
-      "ES2022"
+      "ES2022",
+      "DOM"
     ],
     "allowJs": true,
     "outDir": "dist",
@@ -17,7 +18,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": [
-        "./src/*",
+        "./src/*"
       ],
       "@reservo/schemas": [
         "../../packages/schemas/src/index.ts"

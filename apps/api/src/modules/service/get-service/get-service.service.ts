@@ -23,7 +23,7 @@ export class GetServiceService
     const service = await this.db.services.findFirst({
       where: {
         id: params.id,
-        isActive: true,
+        deleted: false,
       },
     });
 
@@ -31,7 +31,7 @@ export class GetServiceService
       this.log("warn", "Service not found", {
         id: params.id,
       });
-      throw new NotFoundError("Service not found");
+      throw new NotFoundError("Serviço não encontrado");
     }
 
     return {

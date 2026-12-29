@@ -3,22 +3,28 @@ import { Router } from "express";
 import { makeCreateProfessionalController } from "@/modules/professional/create-professional";
 import { makeDeleteProfessionalController } from "@/modules/professional/delete-professional";
 import { makeGetProfessionalController } from "@/modules/professional/get-professional";
+import { makeListProfessionalServicesController } from "@/modules/professional/list-professional-services";
 import { makeListProfessionalsController } from "@/modules/professional/list-professionals";
+import { makeProfessionalsOverviewController } from "@/modules/professional/professionals-overview";
 import { makeUpdateProfessionalController } from "@/modules/professional/update-professional";
+import { makeUpdateProfessionalServicesController } from "@/modules/professional/update-professional-services";
 import { adaptRoute, upload } from "@/routes/handlers";
 import {
   authAdmin,
   enforceAccess,
   enforceLimit,
+  normalizeFiles,
   validateRequest,
   validateRole,
 } from "@/routes/middlewares";
 import {
-  createProfessionalSchema,
+  backCreateProfessionalSchema,
   deleteProfessionalSchema,
   getProfessionalSchema,
+  listProfessionalServicesSchema,
   listProfessionalsSchema,
   updateProfessionalSchema,
+  updateProfessionalServicesSchema,
 } from "@reservo/schemas";
 
 export default (router: Router) => {
@@ -27,9 +33,10 @@ export default (router: Router) => {
     authAdmin,
     validateRole("MANAGER"),
     upload.single("avatar"),
+    normalizeFiles(),
     enforceAccess("WRITE"),
     enforceLimit("professionals"),
-    validateRequest(createProfessionalSchema),
+    validateRequest(backCreateProfessionalSchema),
     adaptRoute(makeCreateProfessionalController()),
   );
 
@@ -66,5 +73,28 @@ export default (router: Router) => {
     enforceAccess("WRITE"),
     validateRequest(deleteProfessionalSchema),
     adaptRoute(makeDeleteProfessionalController()),
+  );
+
+  router.get(
+    "/professional/:id/services",
+    authAdmin,
+    enforceAccess("READ"),
+    validateRequest(listProfessionalServicesSchema),
+    adaptRoute(makeListProfessionalServicesController()),
+  );
+
+  router.put(
+    "/professional/:id/services",
+    authAdmin,
+    validateRole("MANAGER"),
+    enforceAccess("WRITE"),
+    validateRequest(updateProfessionalServicesSchema),
+    adaptRoute(makeUpdateProfessionalServicesController()),
+  );
+
+  router.get(
+    "/professionals-overview",
+    authAdmin,
+    adaptRoute(makeProfessionalsOverviewController()),
   );
 };

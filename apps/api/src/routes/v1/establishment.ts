@@ -4,12 +4,17 @@ import { makeCreateEstablishmentController } from "@/modules/establishment/creat
 import { makeGetEstablishmentController } from "@/modules/establishment/get-establishment";
 import { makeUpdateEstablishmentController } from "@/modules/establishment/update-establishment";
 import {
-  createEstablishmentSchema,
+  createEstablishmentMultipartSchema,
   updateEstablishmentSchema,
 } from "@reservo/schemas";
 
 import { adaptRoute, upload } from "../handlers";
-import { authAdmin, validateRequest, validateRole } from "../middlewares";
+import {
+  authAdmin,
+  normalizeFiles,
+  validateRequest,
+  validateRole,
+} from "../middlewares";
 
 export default (router: Router): void => {
   router.post(
@@ -19,7 +24,8 @@ export default (router: Router): void => {
       { name: "logo", maxCount: 1 },
       { name: "cover", maxCount: 1 },
     ]),
-    validateRequest(createEstablishmentSchema),
+    normalizeFiles(),
+    validateRequest(createEstablishmentMultipartSchema),
     adaptRoute(makeCreateEstablishmentController()),
   );
 

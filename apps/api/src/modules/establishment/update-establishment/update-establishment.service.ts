@@ -45,7 +45,7 @@ export class UpdateEstablishmentService
 
     if (!hasEstablishment) {
       this.log("warn", "Establishment not found");
-      throw new NotFoundError("Establishment not found");
+      throw new NotFoundError("Estabelecimento não encontrado");
     }
 
     if (params.cnpj !== hasEstablishment.cnpj) {
@@ -68,7 +68,7 @@ export class UpdateEstablishmentService
           },
         );
         throw new ConflictError(
-          "There is already an establishment with the same CNPJ provided.",
+          "Já existe um estabelecimento com o mesmo CNPJ fornecido",
         );
       }
     }
@@ -106,13 +106,14 @@ export class UpdateEstablishmentService
             slug: establishmentSlug,
             cnpj: params.cnpj,
             description: params.description,
-            address: params.address,
+            street: params.street,
+            number: params.number,
+            neighborhood: params.neighborhood,
             city: params.city,
             state: params.state,
             zipCode: params.zipCode,
             latitude: params.latitude,
             longitude: params.longitude,
-            businessHours: JSON.stringify(params.businessHours),
             phone: params.phone,
             logoStorageKey: logoStorageKey ?? hasEstablishment.logoStorageKey,
             coverStorageKey:
@@ -122,6 +123,20 @@ export class UpdateEstablishmentService
             id: params.id,
           },
         });
+
+        for (const availability of params.establishmentAvailabilities) {
+          await tx.establishmentAvailabilities.update({
+            data: {
+              ...availability,
+            },
+            where: {
+              establishmentId_dayOfWeek: {
+                dayOfWeek: availability.dayOfWeek,
+                establishmentId: params.id,
+              },
+            },
+          });
+        }
 
         if (establishmentSlug !== hasEstablishment.slug) {
           await tx.organizations.update({
@@ -158,7 +173,6 @@ export class UpdateEstablishmentService
       return {
         establishment: {
           ...establishment,
-          businessHours: JSON.parse(establishment.businessHours!.toString()),
           latitude: establishment.latitude.toNumber(),
           longitude: establishment.longitude.toNumber(),
           logoUrl: null,
@@ -173,7 +187,7 @@ export class UpdateEstablishmentService
           { message: error?.message },
         );
         throw new BadRequestError(
-          "An error occurred while updating the establishment.",
+          "Ocorreu um erro ao atualizar os dados do estabelecimento",
         );
       }
     }

@@ -1,3 +1,5 @@
+import { find } from "geo-tz";
+
 import { generateUniqueSlug, setTraceId } from "@/helpers";
 import {
   BadRequestError,
@@ -39,7 +41,9 @@ export class CreateEstablishmentService
 
     if (alreadyMember) {
       this.log("warn", "User already member with organization.");
-      throw new ConflictError("User already member with organization.");
+      throw new ConflictError(
+        "Este usuário já faz parte de um estabelecimento",
+      );
     }
 
     const alreadyEstablishment = await basePrisma.establishments.findFirst({
@@ -56,7 +60,7 @@ export class CreateEstablishmentService
         sameEstablishment: alreadyEstablishment.id,
         insertNewCnpj: params.cnpj,
       });
-      throw new ConflictError("Establishment already exists.");
+      throw new ConflictError("Estabelecimento já existe");
     }
 
     const slug = await generateUniqueSlug(params.name, (slugName) =>
@@ -83,6 +87,8 @@ export class CreateEstablishmentService
       image: params.cover,
     });
 
+    const [timezone] = find(params.latitude, params.longitude);
+
     try {
       const { establishment } = await basePrisma.$transaction(async (tx) => {
         const { id } = await tx.organizations.create({
@@ -108,17 +114,29 @@ export class CreateEstablishmentService
             slug,
             cnpj: params.cnpj,
             description: params.description,
-            address: params.address,
+            street: params.street,
+            number: params.number,
+            neighborhood: params.neighborhood,
             city: params.city,
             state: params.state,
             zipCode: params.zipCode,
             latitude: params.latitude,
             longitude: params.longitude,
-            businessHours: JSON.stringify(params.businessHours),
+            timezone,
             phone: params.phone,
             logoStorageKey,
             coverStorageKey,
           },
+        });
+
+        await tx.establishmentAvailabilities.createMany({
+          data: params.establishmentAvailabilities.map((availability) => {
+            return {
+              ...availability,
+              establishmentId,
+              organizationId: id,
+            };
+          }),
         });
 
         return { establishment: establishmentCreated };
@@ -130,7 +148,6 @@ export class CreateEstablishmentService
       return {
         establishment: {
           ...establishment,
-          businessHours: JSON.parse(establishment.businessHours!.toString()),
           latitude: establishment.latitude.toNumber(),
           longitude: establishment.longitude.toNumber(),
           logoUrl: logoSignedUrl,
@@ -145,16 +162,13 @@ export class CreateEstablishmentService
       if (coverStorageKey) {
         await this.removeImage({ key: coverStorageKey });
       }
-
       if (error?.message) {
         this.log(
           "warn",
           "An error occurred while creating the establishment.",
           { message: error?.message },
         );
-        throw new BadRequestError(
-          "An error occurred while creating the establishment.",
-        );
+        throw new BadRequestError("Ocorreu um erro ao criar o estabelecimento");
       }
     }
 

@@ -5,6 +5,12 @@ export const professionalSchema = z.object({
   organizationId: z.cuid2(),
   memberId: z.cuid2(),
   name: z.string(),
+  visibleName: z.string(),
+  type: z.union(
+    [z.literal("PARTNER"), z.literal("INDIVIDUAL"), z.literal("LEGAL_ENTITY")],
+    { error: "O tipo de contrato é obrigatório" },
+  ),
+  phone: z.string(),
   bio: z.string(),
   isActive: z.boolean(),
   avatarUrl: z.url().nullable(),

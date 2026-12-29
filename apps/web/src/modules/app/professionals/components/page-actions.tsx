@@ -2,15 +2,19 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UserPlus } from "lucide-react";
+import { LayoutGrid, List, UserPlus } from "lucide-react";
 import { CreateProfessionalDialog } from "./create-professional-dialog";
 
 export function ProfessionalsPageActions() {
   return (
     <div className="flex items-center gap-4">
       <TabsList>
-        <TabsTrigger value="card">Card</TabsTrigger>
-        <TabsTrigger value="list">Lista</TabsTrigger>
+        <TabsTrigger value="list">
+          <List />
+        </TabsTrigger>
+        <TabsTrigger value="card">
+          <LayoutGrid />
+        </TabsTrigger>
       </TabsList>
 
       <Separator orientation="vertical" />
@@ -23,7 +27,7 @@ export function ProfessionalsPageActions() {
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="lg:min-w-lg">
+        <DialogContent className="lg:min-w-3xl">
           <CreateProfessionalDialog />
         </DialogContent>
       </Dialog>

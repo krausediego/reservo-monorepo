@@ -6,7 +6,7 @@ export async function createProfessionalApi(
 ): Promise<ICreateProfessionalSchema.GetResponse> {
   const formData = new FormData();
 
-  const { servicesIds, ...rest } = params;
+  const { servicesIds, professionalAvailabilities, ...rest } = params;
 
   for (const [key, value] of Object.entries(rest)) {
     if (value == null) continue;
@@ -14,6 +14,11 @@ export async function createProfessionalApi(
   }
 
   formData.append("servicesIds", JSON.stringify(servicesIds));
+
+  formData.append(
+    "professionalAvailabilities",
+    JSON.stringify(professionalAvailabilities),
+  );
 
   const { data } = await clientAPI.post<ICreateProfessionalSchema.GetResponse>(
     "/professional",

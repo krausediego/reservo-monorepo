@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_app/professionals/")({
 
 function RouteComponent() {
   return (
-    <Tabs defaultValue="card">
+    <Tabs defaultValue="list">
       <ContentLayout
         className="flex-col"
         title="Profissionais"

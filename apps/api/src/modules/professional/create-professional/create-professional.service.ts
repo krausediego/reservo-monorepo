@@ -128,6 +128,9 @@ export class CreateProfessionalService
           professional = await this.db.professionals.update({
             data: {
               name: params.name,
+              visibleName: params.visibleName,
+              type: params.type,
+              phone: params.phone,
               bio: params.bio,
               avatarStorageKey,
               isActive: true,
@@ -142,6 +145,9 @@ export class CreateProfessionalService
             data: {
               id: professionalId,
               name: params.name,
+              visibleName: params.visibleName,
+              type: params.type,
+              phone: params.phone,
               memberId: params.memberId,
               bio: params.bio,
               avatarStorageKey,
@@ -149,19 +155,15 @@ export class CreateProfessionalService
           });
         }
 
-        const establishmentAvailabilities =
-          await tx.establishmentAvailabilities.findMany();
-
         const availabilities =
           await tx.professionalAvailabilities.createManyAndReturn({
-            data: establishmentAvailabilities.map(
-              ({ establishmentId: _, ...availability }) => {
-                return {
-                  ...availability,
-                  professionalId,
-                };
-              },
-            ),
+            data: params.professionalAvailabilities.map((availability) => {
+              return {
+                ...availability,
+                professionalId,
+                organizationId: params.organizationId,
+              };
+            }),
             skipDuplicates: true,
           });
 
@@ -174,7 +176,7 @@ export class CreateProfessionalService
               },
             },
           },
-          data: params.servicesIds.map((serviceId) => {
+          data: params.servicesIds?.map((serviceId) => {
             return {
               organizationId: params.organizationId,
               professionalId,

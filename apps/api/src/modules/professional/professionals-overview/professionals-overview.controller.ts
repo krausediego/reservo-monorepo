@@ -7,9 +7,11 @@ import type { IProfessionalsOverview } from ".";
 type ProfessionalsOverviewHandler = () => IProfessionalsOverview;
 
 export class ProfessionalsOverviewController implements IController {
-  constructor(private readonly professionalsOverviewService: ProfessionalsOverviewHandler) {}
+  constructor(
+    private readonly professionalsOverviewService: ProfessionalsOverviewHandler,
+  ) {}
 
-  async handle({ data, locals }: Http.IRequest<IProfessionalsOverviewSchema.GetParams>): Promise<Http.IResponse> {
+  async handle({ data, locals }: Http.IRequest): Promise<Http.IResponse> {
     try {
       const content = await this.professionalsOverviewService().run({
         ...data,

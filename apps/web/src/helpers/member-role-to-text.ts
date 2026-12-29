@@ -1,5 +1,5 @@
 export const memberRoleToText = {
-  OWNER: "Líder",
-  MANAGER: "Gerenciador",
+  OWNER: "Administrador",
+  MANAGER: "Recepção",
   PROFESSIONAL: "Profissional",
 };

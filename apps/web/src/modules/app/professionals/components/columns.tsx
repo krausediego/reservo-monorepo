@@ -1,6 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import type { IListProfessionalsSchema } from "@reservo/types";
 import {
   columnVisibilityFeature,
@@ -11,8 +10,9 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { Mail, Phone, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { ProfessionalsActions } from "./actions";
+import { formatAvailability } from "@/helpers";
 
 export const professionalsFeatures = tableFeatures({
   rowSelectionFeature,
@@ -28,59 +28,20 @@ export const professionalsColumns: Array<
   >
 > = [
   {
-    id: "select",
-    header: ({ table }) => {
-      const indeterminate =
-        table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected();
-
-      return (
-        <Checkbox
-          checked={
-            indeterminate ? "indeterminate" : table.getIsAllPageRowsSelected()
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
-        />
-      );
-    },
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
     accessorKey: "professional.name",
     header: "Profissional",
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
-        <Avatar>
+        <Avatar size="lg">
           <AvatarImage src={row.original.professional.avatarUrl ?? undefined} />
           <AvatarFallback>
             <UserRound className="size-4" />
           </AvatarFallback>
         </Avatar>
-        <p className="font-medium">{row.original.professional.name}</p>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "professional.user",
-    header: "Contato",
-    cell: ({ row }) => (
-      <div className="space-y-1">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Mail className="size-4" />
-          <p className="text-xs">{row.original.professional.user.email}</p>
-        </div>
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Phone className="size-4" />
-          <p className="text-xs">
-            {row.original.professional.user.phoneNumber ?? "-"}
+        <div className="space-y-0.5">
+          <p className="font-medium">{row.original.professional.name}</p>
+          <p className="text-muted-foreground text-xs">
+            {row.original.professional.phone}
           </p>
         </div>
       </div>
@@ -89,7 +50,33 @@ export const professionalsColumns: Array<
   {
     accessorKey: "services",
     header: "Serviços",
-    cell: ({ row }) => <p>{row.original.services.length}</p>,
+    cell: ({ row }) => (
+      <div className="space-y-0.5">
+        <p>{row.original.services[0].name}</p>
+        <p className="text-xs text-muted-foreground">
+          {row.original.services.length > 1 && (
+            <p>e mais {row.original.services.length - 1}</p>
+          )}
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: "availability",
+    header: "Atende",
+    cell: ({ row }) => (
+      <p>
+        {formatAvailability(row.original.availabilities, {
+          short: true,
+          onlyDays: true,
+        })}
+      </p>
+    ),
+  },
+  {
+    id: "commission",
+    header: "Comissão",
+    cell: "50%",
   },
   {
     accessorKey: "professional.isActive",
@@ -111,8 +98,7 @@ export const professionalsColumns: Array<
   },
   {
     id: "actions",
-    cell: ({ row }) => (
-      <ProfessionalsActions professional={row.original.professional} />
-    ),
+    header: () => <p className="text-end"> Ações</p>,
+    cell: ({ row }) => <ProfessionalsActions item={row.original} />,
   },
 ];

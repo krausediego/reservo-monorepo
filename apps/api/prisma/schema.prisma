@@ -257,6 +257,9 @@ model Professionals {
   organizationId String @map("organizationId")
 
   name             String
+  visibleName      String @map("visible_name")
+  type             ProfessionalType
+  phone            String
   bio              String
   isActive         Boolean @default(true) @map("is_active")
   deleted          Boolean @default(false)
@@ -612,4 +615,10 @@ enum ServiceCategoryGroup {
   NAILS
   BODY
   OTHER
+}
+
+enum ProfessionalType {
+  PARTNER
+  INDIVIDUAL
+  LEGAL_ENTITY
 }

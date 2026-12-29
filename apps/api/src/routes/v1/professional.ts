@@ -5,6 +5,7 @@ import { makeDeleteProfessionalController } from "@/modules/professional/delete-
 import { makeGetProfessionalController } from "@/modules/professional/get-professional";
 import { makeListProfessionalServicesController } from "@/modules/professional/list-professional-services";
 import { makeListProfessionalsController } from "@/modules/professional/list-professionals";
+import { makeProfessionalsOverviewController } from "@/modules/professional/professionals-overview";
 import { makeUpdateProfessionalController } from "@/modules/professional/update-professional";
 import { makeUpdateProfessionalServicesController } from "@/modules/professional/update-professional-services";
 import { adaptRoute, upload } from "@/routes/handlers";
@@ -89,5 +90,11 @@ export default (router: Router) => {
     enforceAccess("WRITE"),
     validateRequest(updateProfessionalServicesSchema),
     adaptRoute(makeUpdateProfessionalServicesController()),
+  );
+
+  router.get(
+    "/professionals-overview",
+    authAdmin,
+    adaptRoute(makeProfessionalsOverviewController()),
   );
 };

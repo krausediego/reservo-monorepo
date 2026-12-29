@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createProfessionalApi } from "../api";
 import { toast } from "sonner";
-import type { IListProfessionalsSchema } from "@reservo/types";
 import { professionalsKeys } from "../professionals.keys";
 
 export function useCreateProfessionalMutation() {

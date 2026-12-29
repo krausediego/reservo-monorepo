@@ -24,9 +24,10 @@ function minutesToTime(min: number) {
 
 export function formatAvailability(
   availabilities: Availability[],
-  opts: { short?: boolean } = {},
+  opts: { short?: boolean; onlyDays?: boolean } = {},
 ): string {
   const labels = opts.short ? DAY_SHORT : DAY_LABELS;
+  const onlyDays = opts.onlyDays ?? false;
   const byDay = new Map(availabilities.map((a) => [a.dayOfWeek, a]));
 
   type Group = { days: number[]; start: number; end: number };
@@ -61,7 +62,7 @@ export function formatAvailability(
           : days.length === 2
             ? `${first} e ${lastLabel}`
             : `${first} a ${lastLabel}`;
-      return `${dayText} • ${minutesToTime(start)} às ${minutesToTime(end)}`;
+      return `${dayText} ${onlyDays ? "" : `• ${minutesToTime(start)} às ${minutesToTime(end)}`}`;
     })
     .join(" · ");
 }

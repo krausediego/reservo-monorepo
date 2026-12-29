@@ -1,11 +1,13 @@
 import type { IProfessionalsOverviewSchema } from "@reservo/types";
 
 export interface IProfessionalsOverview {
-  run(params: ProfessionalsOverview.Params): Promise<ProfessionalsOverview.Response>;
+  run(
+    params: ProfessionalsOverview.Params,
+  ): Promise<ProfessionalsOverview.Response>;
 }
 
 export namespace ProfessionalsOverview {
-  export type Params = IProfessionalsOverviewSchema.GetParams & {
+  export type Params = {
     userId: string;
     organizationId: string;
     traceId: string;

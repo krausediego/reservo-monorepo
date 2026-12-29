@@ -1,0 +1,101 @@
+name: Reservo roadmap
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [develop, main]
+    types: [opened, reopened, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'krausediego/reservo-monorepo' &&
+      ((github.event_name == 'push' && github.event.created && contains(github.ref_name, 'RES-')) ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        (github.event.action != 'closed' || github.event.pull_request.merged == true) &&
+        (contains(github.head_ref, 'RES-') ||
+         (github.head_ref == 'develop' && github.base_ref == 'main' && github.event.pull_request.merged == true))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Identificar a entrega sem executar código da PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const env = process.env;
+          const payload = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+          const pr = payload.pull_request;
+          const branch = pr ? pr.head.ref : env.GITHUB_REF_NAME;
+          const repository = env.GITHUB_REPOSITORY;
+          const event = { repository, branch, kind: "branch" };
+          const release = pr?.merged && pr.base.ref === "main" && branch === "develop";
+          if (!release && (branch.match(/RES-\d+/gi) ?? []).length !== 1) process.exit(0);
+          if (!release && !/^(?:[a-z0-9._-]+\/)*RES-0*[1-9]\d{0,8}(?:[-_/].+)?$/i.test(branch)) process.exit(0);
+          if (pr) {
+            event.kind = pr.merged ? "merge" : "review";
+            event.pr = pr.number;
+            event.base = pr.base.ref;
+            if (pr.merged) event.sha = pr.merge_commit_sha;
+          }
+          if (release) {
+            event.kind = "release";
+            event.commits = [];
+            const base = "https://api.github.com/repos/" + repository;
+            const headers = { Authorization: "Bearer " + env.GH_TOKEN, Accept: "application/vnd.github+json" };
+            let before = pr.base.sha;
+            if (before === pr.merge_commit_sha) {
+              const res = await fetch(base + "/commits/" + before, { redirect: "error", headers });
+              if (!res.ok) throw Error("Não foi possível identificar a base da publicação");
+              before = (await res.json()).parents[0].sha;
+            }
+            const range = before + "..." + pr.head.sha;
+            if (!/^[a-f0-9]{40}\.\.\.[a-f0-9]{40}$/.test(range)) throw Error("Intervalo inválido");
+            for (let page = 1; page <= 100; page++) {
+              const res = await fetch(base + "/compare/" + range + "?per_page=100&page=" + page, {
+                redirect: "error", headers
+              });
+              if (!res.ok) throw Error("Comparação indisponível " + res.status);
+              const data = await res.json();
+              event.commits.push(...data.commits.map(c => c.sha));
+              if (event.commits.length === data.total_commits) break;
+              if (!data.commits.length || page === 100) throw Error("Comparação incompleta");
+            }
+            if (new Set(event.commits).size !== event.commits.length) throw Error("Comparação duplicada");
+          }
+          writeFileSync(env.RUNNER_TEMP + "/reservo-event.json", JSON.stringify(event));
+          JS
+      - name: Sincronizar com o planejamento privado
+        env:
+          SITE_TOKEN: ${{ secrets.RESERVO_SITE_TOKEN }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { existsSync, readFileSync } from "node:fs";
+          const file = process.env.RUNNER_TEMP + "/reservo-event.json";
+          if (!existsSync(file)) process.exit(0);
+          const token = process.env.SITE_TOKEN;
+          if (!token) throw Error("Configure RESERVO_SITE_TOKEN nos secrets do GitHub Actions.");
+          const body = readFileSync(file, "utf8");
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const res = await fetch("https://reservo-planejamento.comelygranola32768.chatgpt.site/api/github", {
+              method: "POST", redirect: "error", signal: AbortSignal.timeout(20000), body,
+              headers: { "Content-Type": "application/json", "OAI-Sites-Authorization": "Bearer " + token }
+            }).catch(() => null);
+            if (res?.ok && (await res.json()).ok === true) {
+              console.log("Evento processado.");
+              break;
+            }
+            if (attempt === 3 || (res && res.status < 500 && ![409, 429].includes(res.status))) {
+              throw Error("Falha na sincronização (" + (res?.status ?? "rede") + ").");
+            }
+            await new Promise(resolve => setTimeout(resolve, 2000 * 2 ** attempt));
+          }
+          JS

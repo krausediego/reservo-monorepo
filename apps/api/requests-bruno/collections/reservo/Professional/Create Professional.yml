@@ -20,7 +20,7 @@ http:
         value: PARTNER
       - name: phone
         type: text
-        value: "47992656515"
+        value: (47) 99265-6515
       - name: memberId
         type: text
         value: cmxyzm8ft00048zk5v0lu4jl4

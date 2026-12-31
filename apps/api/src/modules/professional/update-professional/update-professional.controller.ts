@@ -1,6 +1,6 @@
 import { getHttpError, type Http, ok } from "@/infra";
 import type { IController } from "@/modules/shared";
-import { updateProfessionalSchema } from "@reservo/schemas";
+import { backUpdateProfessionalSchema } from "@reservo/schemas";
 import type { IUpdateProfessionalSchema } from "@reservo/types";
 
 import type { IUpdateProfessional } from ".";
@@ -17,9 +17,13 @@ export class UpdateProfessionalController implements IController {
     locals,
   }: Http.IRequest<IUpdateProfessionalSchema.GetParams>): Promise<Http.IResponse> {
     try {
+      const { body, params } = backUpdateProfessionalSchema.parse({
+        body: data,
+        params: { id: data.id },
+      });
       const content = await this.updateProfessionalService().run({
-        ...updateProfessionalSchema.parse({ body: data }).body,
-        id: data.id,
+        ...body,
+        id: params.id,
         userId: locals.user.id,
         organizationId: locals.session.activeOrganizationId!,
         traceId: locals.traceId,

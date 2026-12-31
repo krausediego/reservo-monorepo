@@ -14,8 +14,11 @@ import type {
   ICreateProfessionalSchema,
   IListProfessionalsSchema,
 } from "@reservo/types";
-import { FormProvider, useForm, type FieldPath } from "react-hook-form";
-import { useCreateProfessionalMutation } from "../hooks";
+import { useForm, type FieldPath } from "react-hook-form";
+import {
+  useCreateProfessionalMutation,
+  useUpdateProfessionalMutation,
+} from "../hooks";
 import { CreateProfessionalStepOneForm } from "./create-professional-step-one-form";
 import { FormSteps } from "@/components/ui/stepper";
 import { Button } from "@/components/ui/button";
@@ -74,8 +77,20 @@ export function CreateProfessionalDialog({
     },
   });
 
-  const { mutateAsync: createProfessionalMutationFn } =
-    useCreateProfessionalMutation();
+  const { mutateAsync: createProfessional } = useCreateProfessionalMutation();
+  const { mutateAsync: updateProfessional } = useUpdateProfessionalMutation();
+
+  const handleSubmit = (values: FormData) => {
+    if (professional) {
+      return updateProfessional({
+        ...values,
+        id: professional.id,
+        isActive: professional.isActive,
+      });
+    }
+
+    return createProfessional(values);
+  };
 
   const isFirstStep = step === 1;
   const isLastStep = step === 3;
@@ -98,16 +113,15 @@ export function CreateProfessionalDialog({
     setStep(nextStep);
   };
 
-  const content = (
-    <>
+  return (
+    <DialogForm form={form} onSubmit={handleSubmit}>
       <DialogHeader>
         <DialogTitle>
           {professional ? "Editar profissional" : "Novo profissional"}
         </DialogTitle>
         <DialogDescription>
-          {professional
-            ? `${professional.name} · As alterações ainda não serão salvas.`
-            : "Depois de salvar, o profissional já aparece na agenda."}
+          {professional?.name ??
+            "Depois de salvar, o profissional já aparece na agenda."}
         </DialogDescription>
       </DialogHeader>
 
@@ -138,27 +152,15 @@ export function CreateProfessionalDialog({
         )}
 
         {isLastStep ? (
-          professional ? (
-            <DialogCloseButton>Fechar</DialogCloseButton>
-          ) : (
-            <DialogSubmitButton>Cadastrar profissional</DialogSubmitButton>
-          )
+          <DialogSubmitButton>
+            {professional ? "Salvar alterações" : "Cadastrar profissional"}
+          </DialogSubmitButton>
         ) : (
           <Button type="button" onClick={() => handleStepChange(step + 1)}>
             Continuar
           </Button>
         )}
       </DialogFooter>
-    </>
-  );
-
-  if (professional) {
-    return <FormProvider {...form}>{content}</FormProvider>;
-  }
-
-  return (
-    <DialogForm form={form} onSubmit={createProfessionalMutationFn}>
-      {content}
     </DialogForm>
   );
 }

@@ -7,7 +7,6 @@ import { makeListProfessionalServicesController } from "@/modules/professional/l
 import { makeListProfessionalsController } from "@/modules/professional/list-professionals";
 import { makeProfessionalsOverviewController } from "@/modules/professional/professionals-overview";
 import { makeUpdateProfessionalController } from "@/modules/professional/update-professional";
-import { makeUpdateProfessionalServicesController } from "@/modules/professional/update-professional-services";
 import { adaptRoute, upload } from "@/routes/handlers";
 import {
   authAdmin,
@@ -19,12 +18,11 @@ import {
 } from "@/routes/middlewares";
 import {
   backCreateProfessionalSchema,
+  backUpdateProfessionalSchema,
   deleteProfessionalSchema,
   getProfessionalSchema,
   listProfessionalServicesSchema,
   listProfessionalsSchema,
-  updateProfessionalSchema,
-  updateProfessionalServicesSchema,
 } from "@reservo/schemas";
 
 export default (router: Router) => {
@@ -61,8 +59,9 @@ export default (router: Router) => {
     authAdmin,
     validateRole("MANAGER"),
     upload.single("avatar"),
+    normalizeFiles(),
     enforceAccess("WRITE"),
-    validateRequest(updateProfessionalSchema),
+    validateRequest(backUpdateProfessionalSchema),
     adaptRoute(makeUpdateProfessionalController()),
   );
 
@@ -81,15 +80,6 @@ export default (router: Router) => {
     enforceAccess("READ"),
     validateRequest(listProfessionalServicesSchema),
     adaptRoute(makeListProfessionalServicesController()),
-  );
-
-  router.put(
-    "/professional/:id/services",
-    authAdmin,
-    validateRole("MANAGER"),
-    enforceAccess("WRITE"),
-    validateRequest(updateProfessionalServicesSchema),
-    adaptRoute(makeUpdateProfessionalServicesController()),
   );
 
   router.get(

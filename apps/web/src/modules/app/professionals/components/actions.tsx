@@ -11,7 +11,10 @@ import {
 import type { IListProfessionalsSchema } from "@reservo/types";
 import { Trash2, Ellipsis, Pencil, Clock, PauseCircle } from "lucide-react";
 import { useState } from "react";
-import { useDeleteProfessionalMutation } from "../hooks";
+import {
+  useDeleteProfessionalMutation,
+  useUpdateProfessionalMutation,
+} from "../hooks";
 import { CreateProfessionalDialog } from "./create-professional-dialog";
 
 type ProfessionalsActionsProps = {
@@ -22,8 +25,10 @@ export function ProfessionalsActions({ item }: ProfessionalsActionsProps) {
   const { professional } = item;
   const [editStep, setEditStep] = useState<1 | 3 | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [confirmToggleStatus, setConfirmToggleStatus] = useState(false);
 
   const deleteProfessionalMutation = useDeleteProfessionalMutation();
+  const updateProfessionalMutation = useUpdateProfessionalMutation();
 
   return (
     <>
@@ -46,7 +51,7 @@ export function ProfessionalsActions({ item }: ProfessionalsActionsProps) {
               Alterar horários
             </DropdownMenuItem>
 
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setConfirmToggleStatus(true)}>
               <PauseCircle />
               Inativar
             </DropdownMenuItem>
@@ -74,6 +79,16 @@ export function ProfessionalsActions({ item }: ProfessionalsActionsProps) {
           <CreateProfessionalDialog item={item} initialStep={editStep ?? 1} />
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmToggleStatus}
+        onOpenChange={setConfirmToggleStatus}
+        title={`Inativar ${item.professional.name}?`}
+        description={`${item.professional.name} sai do agendamento online. Histórico e comissões continuam salvos, e você pode reativar quando quiser. O usuário vinculado continua com acesso ao sistema.`}
+        confirmLabel="Inativar"
+        isPending={updateProfessionalMutation.isPending}
+        onConfirm={() => {}}
+      />
 
       <ConfirmDialog
         open={confirmDeleteOpen}

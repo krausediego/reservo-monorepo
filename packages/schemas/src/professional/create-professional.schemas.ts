@@ -33,7 +33,7 @@ const professionalHourSchema = z.object(
   { error: "O horário de trabalho é obrigatório" },
 );
 
-const professionalHoursArraySchema = z
+export const professionalHoursArraySchema = z
   .array(professionalHourSchema)
   .min(7, { error: "Horário de trabalho em quantidade inválida" })
   .max(7, { error: "Horário de trabalho em quantidade inválida" })
